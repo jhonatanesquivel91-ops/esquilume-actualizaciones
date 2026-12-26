@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0c12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ESQUIDMX · Celular</title>
+<style>
+  html,body{margin:0;height:100%;background:#0e0c12;color:#f3eef8;font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{min-height:100%;display:grid;place-items:center;padding:24px;box-sizing:border-box;text-align:center}
+  b.logo{font-size:28px;font-weight:800;letter-spacing:.02em} b.logo span{color:#ff7a1f}
+  p{color:#9a90a8;max-width:320px;margin:14px auto}
+  .st{color:#f3eef8;font-weight:600}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff7a1f;margin-right:8px;animation:p 1.2s infinite}
+  @keyframes p{50%{opacity:.25}}
+  .err .dot{background:#ff3b3b;animation:none}
+  small{color:#6f6680}
+</style>
+</head>
+<body>
+<main><div>
+  <b class="logo">ESQUI<span>DMX</span></b>
+  <p class="st" id="st"><i class="dot"></i>Buscando la laptop…</p>
+  <p id="hint">Guarda esta página en la pantalla de inicio: sirve siempre, aunque apagues la laptop.</p>
+  <small id="det"></small>
+</div></main>
+<script>
+// Página fija del control desde el celular. El QR fijo trae: d = id de la
+// laptop, p = su llave pública, k = la llave para entrar. Aquí se busca la
+// dirección actual del túnel de esa laptop, se comprueba que la firmó ella y
+// se entra. Si la laptop está apagada, se espera y se reintenta sola.
+(function () {
+  'use strict';
+  var SUPA = 'https://mssyclihelotcdvotsys.supabase.co/rest/v1/rpc/esquidmx_get';
+  var KEY = 'sb_publishable_fMSL8_UCeQzkfmGvdajF0g_vFCfw0K7';
+  var st = document.getElementById('st'), det = document.getElementById('det');
+  function say(msg, bad) { st.innerHTML = '<i class="dot"></i>' + msg; document.querySelector('main').className = bad ? 'err' : ''; }
+  var h = new URLSearchParams(location.hash.slice(1));
+  var d = h.get('d'), p = h.get('p'), k = h.get('k');
+  if (d && p && k) { try { localStorage.setItem('esquidmx-fijo', location.hash.slice(1)); } catch (e) {} }
+  else {
+    try { h = new URLSearchParams(localStorage.getItem('esquidmx-fijo') || ''); d = h.get('d'); p = h.get('p'); k = h.get('k'); } catch (e) {}
+  }
+  if (!d || !p || !k) { say('Escanea el código QR fijo que se ve en la laptop (ESQUIDMX ▸ Celular).', true); return; }
+  // Que la dirección guardada en la pantalla de inicio siga sirviendo.
+  if (!location.hash) { try { history.replaceState(null, '', '#' + h.toString()); } catch (e) {} }
+  function b64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  var pubKey = null;
+  function key() {
+    if (pubKey) return Promise.resolve(pubKey);
+    return crypto.subtle.importKey('raw', b64u(p), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']).then(function (x) { pubKey = x; return x; });
+  }
+  function ping(url) {
+    var c = new AbortController(); var t = setTimeout(function () { c.abort(); }, 5000);
+    return fetch(url + '/ping', { signal: c.signal, cache: 'no-store' }).then(function (r) { clearTimeout(t); return r.ok; }).catch(function () { clearTimeout(t); return false; });
+  }
+  var tries = 0;
+  function look() {
+    tries++;
+    fetch(SUPA, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: d }), cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        var row = rows && rows[0];
+        if (!row || !row.url) { say('La laptop no está conectada. Abre ESQUIDMX y prende «Celular» ▸ Por internet.'); return again(); }
+        return key().then(function (kk) {
+          var msg = new TextEncoder().encode(d + '|' + row.url + '|' + row.ts);
+          return crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, kk, b64u(row.firma), msg);
+        }).then(function (ok) {
+          if (!ok) { say('La dirección guardada no la firmó tu laptop: no se usa.', true); return again(); }
+          say('Conectando…');
+          det.textContent = row.url.replace('https://', '');
+          return ping(row.url).then(function (alive) {
+            if (!alive) { say('La laptop no responde por internet. Reintentando…'); return again(); }
+            location.replace(row.url + '/#k=' + encodeURIComponent(k) + '&f=' + encodeURIComponent(location.origin + location.pathname + '#' + h.toString()));
+          });
+        });
+      })
+      .catch(function () { say('Sin internet en el celular. Reintentando…'); again(); });
+  }
+  function again() { setTimeout(look, tries < 5 ? 2500 : 5000); }
+  look();
+})();
+</script>
+</body>
+</html>
