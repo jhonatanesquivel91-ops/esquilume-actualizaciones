@@ -1,0 +1,21 @@
+{
+ "app": "ESQUIDMX",
+ "v": "1.4.0",
+ "fecha": "2026-12-26",
+ "notas": [
+  "Pantalla y luces en sincronía: estrobo en fase y ajuste de Sincronía.",
+  "18 escenas Azul y celeste y 4 paletas azules.",
+  "Chisperos desde el celular, con desbloqueo.",
+  "Clips de piano de ESQUILUME (con ESQUILUME actualizado)."
+ ],
+ "setup": {
+  "file": "ESQUIDMX-Setup-1.4.0.exe",
+  "sha256": "a3f687d49f5f46f1353ad91ad4ff8781f042ceec65685a36cb5c9815fcf5d192",
+  "bytes": 4060770
+ },
+ "portable": {
+  "file": "ESQUIDMX-1.4.0-portable.zip",
+  "sha256": "284a7dc2eb934878ec77ed9aed55b925cdda84a03249f9001b0e98925ac51a9c",
+  "bytes": 5264714
+ }
+}
