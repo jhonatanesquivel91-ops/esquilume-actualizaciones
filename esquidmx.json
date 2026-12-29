@@ -1,0 +1,23 @@
+{
+ "app": "ESQUIDMX",
+ "v": "1.5.0",
+ "fecha": "2026-12-29",
+ "notas": [
+  "Canciones: pones un MP3 o un mix y las luces se arman solas",
+  "Escenario en 3D con cuatro cámaras",
+  "Cabezas: apuntan al lugar que tocas y hacen figuras sobre la pista",
+  "Celular: entra directo con el código, maneja las canciones y las cabezas siguen tu dedo",
+  "Más de 1700 equipos de todas las marcas",
+  "Show, Escenario y Ayuda más ordenados"
+ ],
+ "setup": {
+  "file": "ESQUIDMX-Setup-1.5.0.exe",
+  "sha256": "9af7163cb05852c1609aaee3034695dcf3c26abf6ba6e6410de322741bc5fd99",
+  "bytes": 5440489
+ },
+ "portable": {
+  "file": "ESQUIDMX-1.5.0-portable.zip",
+  "sha256": "fb05a94e9db5ba66cb0030f3f50fd3bf05e95510dcb758bd28d1f7475cbd9f76",
+  "bytes": 6747745
+ }
+}
